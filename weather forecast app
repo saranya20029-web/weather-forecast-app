@@ -1,0 +1,37 @@
+https://api.openweathermap.org/data/2.5/weather?q=Chennai&appid=YOUR_API_KEYimplementation 'com.squareup.retrofit2:retrofit:2.9.0'
+implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1'
+implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'interface WeatherApi {
+
+    @GET("weather")
+    suspend fun getWeather(
+        @Query("q") city: String,
+        @Query("appid") apiKey: String
+    ): Response<WeatherResponse>
+
+}object RetrofitInstance {
+
+    val api: WeatherApi by lazy {
+
+        Retrofit.Builder()
+            .baseUrl("https://api.openweathermap.org/data/2.5/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(WeatherApi::class.java)
+
+    }
+}class WeatherViewModel : ViewModel() {
+
+    fun getWeather(city: String) {
+
+        viewModelScope.launch {
+
+            val response = RetrofitInstance.api.getWeather(city, "API_KEY")
+
+            if (response.isSuccessful) {
+                val data = response.body()
+            }
+
+        }
+    }
+}
